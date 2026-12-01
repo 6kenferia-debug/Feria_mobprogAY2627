@@ -3,7 +3,7 @@ import 'package:feria_mobprog/constants.dart';
 import 'package:feria_mobprog/widgets/custom_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-class NewsfeedCard extends StatelessWidget {
+class NewsfeedCard extends StatefulWidget {
   final String userName;
   final String postContent;
   final String date;
@@ -23,14 +23,42 @@ class NewsfeedCard extends StatelessWidget {
   });
 
   @override
+  State<NewsfeedCard> createState() => _NewsfeedCardState();
+}
+
+class _NewsfeedCardState extends State<NewsfeedCard> {
+  bool _isLiked = false;
+  late int _likeCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _likeCount = widget.numOfLikes ?? 0;
+  }
+
+  void _toggleLike() {
+    setState(() {
+      _isLiked = !_isLiked;
+      _likeCount += _isLiked ? 1 : -1;
+      if (_likeCount < 0) _likeCount = 0;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final screenUtilSp = ScreenUtil().setSp(10);
-    final screenUtilWidth = ScreenUtil().setWidth(10);
+    final screenUtilSp = ScreenUtil().setSp(12);
+    final screenUtilWidth = ScreenUtil().setWidth(12);
     final screenUtilFontUserNameSize = ScreenUtil().setSp(15);
-    final screenUtilIconSize = ScreenUtil().setSp(15);
+    final screenUtilIconSize = ScreenUtil().setSp(18);
 
     return Card(
-      margin: EdgeInsets.all(screenUtilSp),
+      margin: EdgeInsets.fromLTRB(
+        screenUtilWidth,
+        ScreenUtil().setHeight(6),
+        screenUtilWidth,
+        ScreenUtil().setHeight(6),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: EdgeInsets.all(screenUtilSp),
         child: Column(
@@ -39,146 +67,172 @@ class NewsfeedCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                profileImagePath == null
-                    ? Icon(Icons.person)
+                widget.profileImagePath == null
+                    ? const CircleAvatar(
+                        radius: 21,
+                        backgroundColor: avatarBackground,
+                        child: Icon(Icons.person_rounded, color: primary),
+                      )
                     : CircleAvatar(
-                        radius: ScreenUtil().setSp(16),
-                        backgroundImage: AssetImage(profileImagePath!),
+                        radius: ScreenUtil().setSp(21),
+                        backgroundImage: AssetImage(widget.profileImagePath!),
                       ),
                 SizedBox(width: screenUtilWidth),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    CustomText(
-                      text: userName,
-                      fontSize: screenUtilFontUserNameSize,
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        CustomText(
-                          text: date,
-                          fontSize: ScreenUtil().setSp(12),
-                          color: Colors.grey,
-                        ),
-                        SizedBox(width: ScreenUtil().setWidth(3)),
-                        Icon(
-                          Icons.public,
-                          color: Colors.grey,
-                          size: screenUtilIconSize,
-                        ),
-                      ],
-                    ),
-                  ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CustomText(
+                        text: widget.userName,
+                        fontSize: screenUtilFontUserNameSize,
+                        color: strongText,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: CustomText(
+                              text: widget.date,
+                              fontSize: ScreenUtil().setSp(12),
+                              color: secondaryText,
+                            ),
+                          ),
+                          SizedBox(width: ScreenUtil().setWidth(4)),
+                          Icon(
+                            Icons.public_rounded,
+                            color: secondaryText,
+                            size: ScreenUtil().setSp(14),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                Spacer(),
-                Icon(Icons.more_horiz),
-                SizedBox(height: ScreenUtil().setHeight(5)),
+                IconButton(
+                  tooltip: 'Post options',
+                  onPressed: () {},
+                  icon: const Icon(Icons.more_horiz_rounded),
+                  color: secondaryText,
+                ),
               ],
             ),
-            SizedBox(height: ScreenUtil().setHeight(5)),
-
-            CustomText(
-              text: postContent,
-              fontSize: ScreenUtil().setSp(12),
-              color: Colors.black,
-            ),
-            SizedBox(height: ScreenUtil().setHeight(5)),
-            hasImages == true
-                ? Image(image: AssetImage(imageAssetPath!))
-                : SizedBox.shrink(),
+            if (widget.postContent.isNotEmpty) ...[
+              SizedBox(height: ScreenUtil().setHeight(12)),
+              CustomText(
+                text: widget.postContent,
+                fontSize: ScreenUtil().setSp(14),
+                color: primaryText,
+              ),
+            ],
+            if (widget.hasImages == true && widget.imageAssetPath != null) ...[
+              SizedBox(height: ScreenUtil().setHeight(12)),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: AspectRatio(
+                  aspectRatio: 16 / 10,
+                  child: Image(
+                    image: AssetImage(widget.imageAssetPath!),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: 'Like',
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.thumb_up,
-                        color: Colors.blue,
-                        size: screenUtilIconSize,
-                      ),
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: _toggleLike,
+                    style: TextButton.styleFrom(
+                      foregroundColor: _isLiked ? primary : darkPrimary,
                     ),
-                    CustomText(
-                      text: numOfLikes.toString(),
-                      fontSize: ScreenUtil().setSp(12),
-                      color: fbDarkPrimary,
+                    icon: Icon(
+                      _isLiked
+                          ? Icons.thumb_up_rounded
+                          : Icons.thumb_up_outlined,
+                      size: screenUtilIconSize,
                     ),
-                  ],
+                    label: Text(
+                      _likeCount == 0 ? 'Like' : '$_likeCount',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ),
                 ),
-                Row(
-                  children: [
-                    IconButton(
-                      tooltip: 'Comment',
-                      onPressed: () {},
-                      icon: Icon(
-                        Icons.comment,
-                        color: fbDarkPrimary,
-                        size: screenUtilIconSize,
-                      ),
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: () {},
+                    style: TextButton.styleFrom(foregroundColor: darkPrimary),
+                    icon: Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: screenUtilIconSize,
                     ),
-                    CustomText(
-                      text: 'Comment',
-                      fontSize: ScreenUtil().setSp(12),
-                      color: fbDarkPrimary,
+                    label: const Text(
+                      'Comment',
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
-                  ],
+                  ),
                 ),
-                TextButton.icon(
-                  onPressed: () {
-                    // print('share button pressed');
-                  },
-                  icon: Icon(Icons.share, color: fbDarkPrimary),
-                  label: CustomText(
-                    text: 'Share',
-                    fontSize: ScreenUtil().setSp(12),
-                    color: fbDarkPrimary,
+                Expanded(
+                  child: TextButton.icon(
+                    onPressed: () {},
+                    style: TextButton.styleFrom(foregroundColor: darkPrimary),
+                    icon: Icon(Icons.share_outlined, size: screenUtilIconSize),
+                    label: const Text(
+                      'Share',
+                      style: TextStyle(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
               ],
             ),
+            Container(
+              height: 1,
+              margin: const EdgeInsets.only(bottom: 10),
+              color: borderColor,
+            ),
             Row(
               children: [
-                CircleAvatar(
-                  radius: ScreenUtil().setSp(12),
+                const CircleAvatar(
+                  radius: 15,
                   backgroundImage: AssetImage('assets/images/ken_profile.jpg'),
                 ),
-                SizedBox(width: ScreenUtil().setWidth(10)),
-                Container(
-                  padding: EdgeInsets.fromLTRB(
-                    ScreenUtil().setWidth(10),
-                    0,
-                    0,
-                    0,
-                  ),
-                  alignment: Alignment.centerLeft,
-                  height: ScreenUtil().setHeight(25),
-                  width: ScreenUtil().setWidth(330),
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.all(
-                      Radius.circular(ScreenUtil().setSp(10)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Write a comment...',
+                      hintStyle: TextStyle(
+                        color: hintText,
+                        fontSize: ScreenUtil().setSp(12),
+                      ),
+                      isDense: true,
+                      filled: true,
+                      fillColor: subtleBackground,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: ScreenUtil().setWidth(14),
+                        vertical: ScreenUtil().setHeight(10),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
-                  ),
-                  child: CustomText(
-                    text: 'Write a comment...',
-                    fontSize: ScreenUtil().setSp(11),
-                    color: Colors.grey,
                   ),
                 ),
               ],
             ),
-            SizedBox(height: ScreenUtil().setHeight(10)),
-            CustomText(
-              text: 'View all comments',
-              fontSize: ScreenUtil().setSp(12),
-              fontWeight: FontWeight.bold,
-              color: Colors.black,
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: () {},
+              style: TextButton.styleFrom(
+                padding: EdgeInsets.zero,
+                foregroundColor: darkPrimary,
+              ),
+              child: const Text(
+                'View all comments',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
           ],
         ),
