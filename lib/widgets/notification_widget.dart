@@ -1,6 +1,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:feria_mobprog/constants.dart';
 import 'package:feria_mobprog/widgets/custom_text.dart';
+import 'package:feria_mobprog/widgets/profile_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NotificationWidget extends StatelessWidget {
@@ -10,12 +11,14 @@ class NotificationWidget extends StatelessWidget {
     required this.post,
     required this.description,
     this.timeAgo = '',
+    this.profileImagePath,
   });
 
   final String name;
   final String post;
   final String description;
   final String timeAgo;
+  final String? profileImagePath;
 
   @override
   Widget build(BuildContext context) {
@@ -29,10 +32,9 @@ class NotificationWidget extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CircleAvatar(
-            radius: 22,
-            backgroundColor: avatarBackground,
-            child: Icon(Icons.person_rounded, color: primary),
+          ProfileAvatar(
+            imagePath: profileImagePath,
+            radius: ScreenUtil().setSp(22),
           ),
           SizedBox(width: ScreenUtil().setWidth(12)),
           Expanded(

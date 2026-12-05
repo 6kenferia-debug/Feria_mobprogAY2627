@@ -1,6 +1,7 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:feria_mobprog/constants.dart';
 import 'package:feria_mobprog/widgets/custom_text.dart';
+import 'package:feria_mobprog/widgets/profile_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NewsfeedCard extends StatefulWidget {
@@ -10,6 +11,7 @@ class NewsfeedCard extends StatefulWidget {
   final int? numOfLikes;
   final bool? hasImages;
   final String? imageAssetPath;
+  final String? imageNetworkPath;
   final String? profileImagePath;
   const NewsfeedCard({
     super.key,
@@ -19,6 +21,7 @@ class NewsfeedCard extends StatefulWidget {
     this.numOfLikes,
     this.hasImages,
     this.imageAssetPath,
+    this.imageNetworkPath,
     this.profileImagePath,
   });
 
@@ -50,6 +53,11 @@ class _NewsfeedCardState extends State<NewsfeedCard> {
     final screenUtilWidth = ScreenUtil().setWidth(12);
     final screenUtilFontUserNameSize = ScreenUtil().setSp(15);
     final screenUtilIconSize = ScreenUtil().setSp(18);
+    final mediaPath = widget.imageNetworkPath?.trim().isNotEmpty == true
+        ? widget.imageNetworkPath!.trim()
+        : widget.imageAssetPath?.trim() ?? '';
+    final mediaIsNetwork =
+        mediaPath.startsWith('http://') || mediaPath.startsWith('https://');
 
     return Card(
       margin: EdgeInsets.fromLTRB(
@@ -67,16 +75,10 @@ class _NewsfeedCardState extends State<NewsfeedCard> {
             Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                widget.profileImagePath == null
-                    ? const CircleAvatar(
-                        radius: 21,
-                        backgroundColor: avatarBackground,
-                        child: Icon(Icons.person_rounded, color: primary),
-                      )
-                    : CircleAvatar(
-                        radius: ScreenUtil().setSp(21),
-                        backgroundImage: AssetImage(widget.profileImagePath!),
-                      ),
+                ProfileAvatar(
+                  imagePath: widget.profileImagePath,
+                  radius: ScreenUtil().setSp(21),
+                ),
                 SizedBox(width: screenUtilWidth),
                 Expanded(
                   child: Column(
@@ -125,16 +127,37 @@ class _NewsfeedCardState extends State<NewsfeedCard> {
                 color: primaryText,
               ),
             ],
-            if (widget.hasImages == true && widget.imageAssetPath != null) ...[
+            if (widget.hasImages == true) ...[
               SizedBox(height: ScreenUtil().setHeight(12)),
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
                 child: AspectRatio(
                   aspectRatio: 16 / 10,
-                  child: Image(
-                    image: AssetImage(widget.imageAssetPath!),
-                    fit: BoxFit.cover,
-                  ),
+                  child: mediaPath.isEmpty
+                      ? Container(
+                          color: subtleBackground,
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.image_not_supported_outlined,
+                            color: secondaryText,
+                            size: 36,
+                          ),
+                        )
+                      : Image(
+                          image: mediaIsNetwork
+                              ? NetworkImage(mediaPath)
+                              : AssetImage(mediaPath),
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Container(
+                            color: subtleBackground,
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.broken_image_outlined,
+                              color: secondaryText,
+                              size: 36,
+                            ),
+                          ),
+                        ),
                 ),
               ),
             ],
@@ -193,9 +216,9 @@ class _NewsfeedCardState extends State<NewsfeedCard> {
             ),
             Row(
               children: [
-                const CircleAvatar(
+                const ProfileAvatar(
+                  imagePath: 'assets/images/ken_profile.jpg',
                   radius: 15,
-                  backgroundImage: AssetImage('assets/images/ken_profile.jpg'),
                 ),
                 const SizedBox(width: 10),
                 Expanded(

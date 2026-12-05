@@ -19,6 +19,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           post: 'Christman is in the air!',
           name: 'Xyle Tan',
           timeAgo: '12 min',
+          profileImagePath: 'assets/images/xyle_profile.jpg',
         ),
         SizedBox(height: 10),
         NotificationWidget(
@@ -26,6 +27,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           post: 'Capstone Title Defended!',
           name: 'Joy Cean',
           timeAgo: '1 hr',
+          profileImagePath: 'https://i.pravatar.cc/100?img=47',
         ),
         SizedBox(height: 10),
         NotificationWidget(
@@ -33,6 +35,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           post: 'Proud to be a CSE-Pro Passer',
           name: 'Angel Delos Santos',
           timeAgo: 'Yesterday',
+          profileImagePath: '',
         ),
       ],
     );

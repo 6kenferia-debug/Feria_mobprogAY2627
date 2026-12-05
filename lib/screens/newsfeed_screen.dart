@@ -91,6 +91,8 @@ class NewsfeedScreen extends StatelessWidget {
           date: 'November 11, 2026',
           numOfLikes: 34,
           hasImages: true,
+          imageNetworkPath: 'https://picsum.photos/seed/blindbox/640/400',
+          profileImagePath: 'https://i.pravatar.cc/100?img=47',
         ),
         NewsfeedCard(
           userName: 'Angel Delos Santos',
