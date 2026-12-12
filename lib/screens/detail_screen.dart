@@ -3,7 +3,7 @@ import 'package:feria_mobprog/widgets/custom_text.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DetailScreen extends StatelessWidget {
+class DetailScreen extends StatefulWidget {
   const DetailScreen({
     super.key,
     required this.userName,
@@ -22,35 +22,57 @@ class DetailScreen extends StatelessWidget {
   final String profileImageUrl;
 
   @override
+  State<DetailScreen> createState() => _DetailScreenState();
+}
+
+class _DetailScreenState extends State<DetailScreen> {
+  bool _isLiked = false;
+  late int _likeCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _likeCount = widget.numOfLikes;
+  }
+
+  void _toggleLike() {
+    setState(() {
+      _isLiked = !_isLiked;
+      _likeCount += _isLiked ? 1 : -1;
+      if (_likeCount < 0) _likeCount = 0;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final imagePath = imageUrl.trim();
+    final imagePath = widget.imageUrl.trim();
     final imageIsNetwork =
         imagePath.startsWith('http://') || imagePath.startsWith('https://');
-    final profilePath = profileImageUrl.trim();
+    final profilePath = widget.profileImageUrl.trim();
     final profileIsNetwork =
         profilePath.startsWith('http://') || profilePath.startsWith('https://');
 
     return Scaffold(
-      appBar: AppBar(centerTitle: true, title: Text(userName)),
+      appBar: AppBar(
+        centerTitle: true,
+        title: Text(widget.userName),
+        backgroundColor: cardBackground,
+        elevation: 0,
+      ),
       body: Container(
-        color: cardBackground,
+        color: appBackground,
         width: double.infinity,
         child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (imagePath.isNotEmpty)
-                Image(
-                  image: imageIsNetwork
-                      ? NetworkImage(imagePath)
-                      : AssetImage(imagePath),
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              SizedBox(height: ScreenUtil().setHeight(20)),
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ScreenUtil().setWidth(20),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: cardBackground,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -72,7 +94,7 @@ class DetailScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         CustomText(
-                          text: userName,
+                          text: widget.userName,
                           fontSize: ScreenUtil().setSp(15),
                           color: strongText,
                           fontWeight: FontWeight.bold,
@@ -82,7 +104,7 @@ class DetailScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             CustomText(
-                              text: date,
+                              text: widget.date,
                               fontSize: ScreenUtil().setSp(12),
                               color: secondaryText,
                             ),
@@ -99,42 +121,63 @@ class DetailScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              if (postContent.isNotEmpty)
+              if (imagePath.isNotEmpty) ...[
+                SizedBox(height: ScreenUtil().setHeight(12)),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Image(
+                    image: imageIsNetwork
+                        ? NetworkImage(imagePath)
+                        : AssetImage(imagePath),
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ],
+              if (widget.postContent.isNotEmpty) ...[
+                SizedBox(height: ScreenUtil().setHeight(12)),
                 Container(
                   width: double.infinity,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: ScreenUtil().setWidth(20),
-                    vertical: ScreenUtil().setHeight(12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: cardBackground,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: borderColor),
                   ),
                   child: CustomText(
-                    text: postContent,
+                    text: widget.postContent,
                     fontSize: ScreenUtil().setSp(14),
                     color: primaryText,
                   ),
                 ),
-              SizedBox(height: ScreenUtil().setHeight(15)),
-              const Divider(),
+              ],
+              SizedBox(height: ScreenUtil().setHeight(16)),
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: ScreenUtil().setWidth(20),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: cardBackground,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: borderColor),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     Expanded(
                       child: TextButton.icon(
-                        onPressed: () {},
+                        onPressed: _toggleLike,
                         icon: Icon(
-                          Icons.thumb_up_alt_outlined,
-                          color: darkPrimary,
+                          _isLiked
+                              ? Icons.thumb_up_rounded
+                              : Icons.thumb_up_alt_outlined,
+                          color: _isLiked ? primary : darkPrimary,
                           size: ScreenUtil().setSp(20),
                         ),
                         label: CustomText(
-                          text: numOfLikes == 0
+                          text: _likeCount == 0
                               ? 'Like'
-                              : numOfLikes.toString(),
+                              : _likeCount.toString(),
                           fontSize: ScreenUtil().setSp(12),
-                          color: darkPrimary,
+                          color: _isLiked ? primary : darkPrimary,
                         ),
                       ),
                     ),
