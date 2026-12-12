@@ -54,10 +54,7 @@ The notification_screen.dart supplies each notification’s name, description, r
 I imported the widgets on another screen so that I can use and added them to that screen’s layout, such as placing NewsfeedCard widgets in a ListView or NotificationWidget items in the notifications list. I passed each widget the details it needs, like the name, post text, date, and image path, so the same widget can display different content on different screens. I updated the profile name to Ken Feria and set the follower and following counts to 1.2K and 340. The newsfeed and notifications can show asset or online profile images, with a default icon when an image is missing. I reused the NewsfeedCard widget to display posts on the profile, added an About tab with personal details, and used a two-column GridView to show photos.
 
 The main challenge was supporting different image sources without breaking the layout when a path was empty or invalid. I handled that by distinguishing URLs from asset paths and displaying a fallback icon for missing or failed images. And another challenge was showing different posts in the feed and profile without building the same card twice. I reused the post card and gave it the right details for each screen. I also made the profile tabs scroll smoothly while keeping the tab bar visible.
-<<<<<<< HEAD
-=======
 
 ## Lab Activity 4: Discussion
 How I integrated the widgets and the challenges I encountered:
 I integrated the widgets by importing them into the screen and adding them to the layout, then passing the required values such as name, post text, date, and image path. The main challenge was making each widget reusable while still showing different content on different screens. I addressed this by using constructor parameters, allowing the feed and profile to provide their own data while using the same post card.
->>>>>>> labact4a-after
