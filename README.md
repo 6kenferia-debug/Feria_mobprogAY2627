@@ -33,6 +33,11 @@ LabAct 3:
 4. Enhancement 4: Create an about tab, (Relatively about you). Can be based on your facebook as well
 5. Enhancement 5: using GridView class - widgets library - dart API to create the photos tab
 
+LabAct4:
+1. Enhancement 1: Make your PostCard clickable [same as the Notification]
+2. Enhancement 2; Revise your Notification icon as image [person icon if no image]
+3. Enhancement 3: Number of likes on DetailScreen will increment when like button was clicked.
+
 ## Discussions:
 ## Lab Activity 1: Discussion
 I updated the newsfeed with the requested posts and profile pictures. The post
